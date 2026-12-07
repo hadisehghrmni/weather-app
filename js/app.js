@@ -30,7 +30,7 @@ const forecast = [
 
 function renderCurrent(weatherDate) {
   document.getElementById("city").textContent = weatherDate.city;
-  document.getElementById("date").textContent = weatherDate.weatherDate;
+  document.getElementById("date").textContent = weatherDate.Date;
   document.getElementById("currentIcon").textContent = weatherDate.icon;
   document.getElementById("currentTemp").textContent = weatherDate.temp + "°";
   document.getElementById("currentDesc").textContent = weatherDate.description;
