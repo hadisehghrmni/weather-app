@@ -211,3 +211,77 @@ z-index:1;
 
 }
 
+.city-picker { position: relative; }
+
+button.location {
+background: none;
+color: inherit;
+font-family: inherit;
+cursor: pointer;
+
+}
+
+.city-list {
+position: absolute;
+top: 58px;
+right: 0;
+width: 100%;
+list-style: none;
+padding: 6px 12px;
+background: #fff;
+border-radius: 16px;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+z-index: 5;
+
+}
+
+.city-list[hidden] { display: none; }
+
+.city-list__item {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 8px;
+color: #1b2b34;
+font-size: 14px;
+border-bottom: 1px solid #eef2f5;
+cursor: pointer;
+
+}
+
+.city-list__item img {
+width: 18px;
+height: auto;
+
+}
+
+.city-list__item:last-child { border-bottom: none; }
+.city-list__item:hover { background: #f1f7fb; }
+
+.weather::after {
+content: "";
+position: absolute;
+inset: 0;
+background: rgba(4, 40, 56, 0.75);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s;
+z-index: 3;
+
+}
+
+.weather--open::after {
+opacity: 1;
+
+}
+
+.weather .header {
+z-index: 4;
+
+}
+
+.weather--open .date {
+opacity: 0.5;
+
+}
+
