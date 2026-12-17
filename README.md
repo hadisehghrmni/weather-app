@@ -1,70 +1,39 @@
-# Weather App (Week 01)
+# Weather App (Week 03)
 
-A simple weather app built to practice JavaScript fundamentals. This branch (`Week-01`) contains the first week of the project.
-
-## What I Learned This Week
-- Working with arrays and objects in JavaScript (the `forecast` array)
-- Looping over data and rendering it into the page (DOM manipulation)
-- Writing `renderForecast(forecast)` so the number of days shown depends on the data, not on a hardcoded number
-- Testing my own code: removing one day from the array and checking that the card shows one row less
-- Organizing a project into HTML, CSS and JavaScript files
-- Using Git and GitHub: branches, commits and pull requests
-
-## Features
-- Displays a multi-day weather forecast in a card
-- The number of rows follows the length of the `forecast` array (currently 6 days)
-- Persian font support using Vazirmatn
-
-## Project Structure
-- `index.html`: page structure
-- `css/style.css`: styling
-- `js/app.js`: forecast data and rendering logic
-- `fonts/Vazirmatn-Regular.ttf`: custom font
-- `LICENSE`: project license
-
-## How to Run
-Open `index.html` in your browser.
-
-## Branch
-`Week-01`: first week of learning JavaScript through this project.
-
-## License
-See the `LICENSE` file.
-
-# Weather App (Week 01)
-
-A simple weather app built to practice JavaScript fundamentals. This branch (`Week-01`) contains the first week of the project.
+A weather app that fetches real data from the Open-Meteo API. This branch (`week-03`) contains the third week of the project.
 
 *Author:* Hadiseh Ghahremani
 
 ## What I Learned This Week
-- Working with arrays and objects in JavaScript (the `forecast` array)
-- Looping over data and rendering it into the page (DOM manipulation)
-- Writing `renderForecast(items)` so the number of days shown depends on the data, not on a hardcoded number
-- Testing my own code: removing one day from the array and checking that the card shows one row less
-- Organizing a project into HTML, CSS and JavaScript files
-- Using Git and GitHub: branches, commits and pull requests
+- Fetching data from a real API with `fetch`, `Promise` and `async/await`
+- Checking `response.ok`, because `fetch` does not reject on HTTP errors like 404 or 500
+- Handling failures with `try/catch`, including network loss (offline)
+- Showing three frames: Loading, Result and Error (with a retry button)
+- Converting the API response into the same `today` / `forecast` data shape used in Week 01, so the old render functions still work
+- Mapping weather codes to icons and descriptions
 
 ## Features
-- Displays a multi-day weather forecast in a card
-- The number of rows follows the length of the `forecast` array (currently 6 days)
+- Choose a city and see the current weather plus the next six days
+- Loading frame is shown before the request finishes
+- Friendly error message with a retry button when the network or the API fails
+- Day / night theme based on the city's local time
 - Persian font support using Vazirmatn
 
 ## Project Structure
 - `index.html`: page structure
 - `css/style.css`: styling
-- `js/app.js`: forecast data and rendering logic
+- `js/app.js`: API request, data conversion and rendering logic
 - `fonts/Vazirmatn-Regular.ttf`: custom font
 - `LICENSE`: project license
 
 ## How to Run
-Open `index.html` in your browser.
+Open `index.html` in your browser (an internet connection is required).
 
 ## Branch
-`Week-01`: first week of learning JavaScript through this project.
+`week-03`: connecting the app to Open-Meteo and showing real weather.
 
 ## Author
 Hadiseh Ghahremani
 
 ## License
-See the `LICENSE` file
+See the `LICENSE` file.
