@@ -1,7 +1,5 @@
 console.log("به اپلیکیشن آب وهوا خوش آمدید! ");
 console.log("فایل جاوااسکریپت با موفقیت به HTML متصل شد");
-
-
 const POPULAR_CITIES = [
   { name: "تهران", admin1: "تهران", lat: 35.6892, lon: 51.389 },
   { name: "مشهد", admin1: "خراسان رضوی", lat: 36.2605, lon: 59.6168 },
@@ -15,22 +13,90 @@ let selectedCity = POPULAR_CITIES[0];
 
 const cityLabel = (c) => (c.admin1 ? `${c.name}، ${c.admin1}` : c.name);
 
-
 const normalize = (s) => s.replace(/ي/g, "ی").replace(/ك/g, "ک");
 
+/* ---------- آیکون‌های آب‌وهوا (ایموجی، مثل هفته‌ی قبل) ---------- */
 
-function describeWeather(code) {
-  if (code === 0) return { icon: "☀️", text: "آسمان صاف" };
-  if (code === 1) return { icon: "🌤️", text: "عمدتاً صاف" };
-  if (code === 2) return { icon: "⛅", text: "نیمه ابری" };
-  if (code === 3) return { icon: "☁️", text: "ابری" };
-  if (code === 45 || code === 48) return { icon: "🌫️", text: "مه‌آلود" };
-  if (code >= 51 && code <= 57) return { icon: "🌦️", text: "نم‌نم باران" };
-  if (code >= 61 && code <= 67) return { icon: "🌧️", text: "باران" };
-  if (code >= 71 && code <= 77) return { icon: "❄️", text: "برف" };
-  if (code >= 80 && code <= 82) return { icon: "🌧️", text: "رگبار" };
-  if (code === 85 || code === 86) return { icon: "🌨️", text: "رگبار برف" };
-  if (code >= 95) return { icon: "⛈️", text: "رعدوبرق" };
+function describeWeather(code, isDay) {
+  if (code === 0)
+    { 
+      if (isDay){
+        return { icon: "./images/Sun.svg", text: "آسمان صاف" };
+      }
+      else
+      return { icon: "./images/Moon.svg", text: "آسمان صاف" };
+      
+    }
+
+  if (code === 1) {
+
+
+    if (isDay){
+      return { icon: "./images/Sun slow wind.svg", text: "عمدتاً صاف" };
+    }
+    else
+    {
+    return { icon: "./images/Moon slow wind.svg", text: "عمدتاً صاف" };
+    }
+  }
+  
+  if (code === 2) {
+    if (isDay){
+      return { icon: "./images/Sun cloud.svg", text: "نیمه ابری" };
+    }
+    else
+    {
+    return { icon: "./images/Moon cloud.svg", text: "نیمه ابری" };
+
+    }
+  }
+
+  if (code === 3) return { icon: "./images/Cloud.svg", text: "ابری" };
+  
+  if (code === 45 || code === 48) return { icon: "./images/Cloud slow wind.svg", text: "مه‌آلود" };
+
+  if (code >= 51 && code <= 57){
+    if (isDay){
+      return { icon: "./images/Sun cloud little rain.svg", text: "نم‌نم باران" };
+    }
+    else{
+    return { icon: "./images/Moon cloud little rain.svg", text: "نم‌نم باران" };
+    }
+  }   
+    
+  if (code >= 61 && code <= 67) return { icon: "./images/Cloud mid rain.svg", text: "باران" };
+  if (code >= 71 && code <= 77) return { icon: "./images/Big snow.svg", text: "برف" };
+  
+  if (code >= 80 && code <= 82)
+  {if (isDay)
+    {
+    return { icon: "./images/Cloud angled rain.svg", text: "رگبار" };
+    }
+  else
+  {
+    return { icon: "./images/Moon cloud angled rain.svg", text: "رگبار" };
+  }
+  }
+  if (code === 85 || code === 86){
+    if(isDay){
+      return { icon: "./images/Cloud snow.svg", text: "رگبار برف" };
+    }
+    else{
+    return { icon: "./images/Moon cloud snow.svg", text: "رگبار برف" };
+    }
+    
+  }
+  
+  if (code >= 95) {
+    if (isDay){
+      return { icon: "./images/Cloud angled rain zap.svg", text: "رعدوبرق" };
+          }
+    else
+    {
+    return { icon: "./images/Moon cloud angled rain.svg", text: "رعدوبرق" };
+    }
+  }
+
   return { icon: "❓", text: "نامشخص" };
 }
 
@@ -38,10 +104,10 @@ function faNum(n) {
   return Math.round(n).toLocaleString("fa-IR");
 }
 
+/* ---------- عناصر صفحه ---------- */
 
 const weatherEl = document.getElementById("weather");
 const contentEl = weatherEl.querySelector(".content");
-
 
 const loadingEl = document.createElement("div");
 loadingEl.className = "state state--loading";
@@ -66,6 +132,7 @@ function showFrame(name) {
   contentEl.hidden = name !== "result";
 }
 
+/* ---------- انتخاب شهر ---------- */
 
 const PIN_SVG = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -74,23 +141,12 @@ const PIN_SVG = `
     <circle cx="12" cy="9.5" r="2.5" />
   </svg>`;
 
-const locationEl = document.querySelector(".location");
-locationEl.setAttribute("tabindex", "0");
-locationEl.setAttribute("aria-label", "انتخاب شهر");
-
-const input = document.createElement("input");
-input.type = "text";
-input.className = "city-input";
-input.placeholder = "نام شهر را بنویسید";
-input.setAttribute("aria-label", "جستجوی شهر");
-input.setAttribute("autocomplete", "off");
-locationEl.appendChild(input);
-
-const menu = document.createElement("ul");
-menu.className = "city-menu";
-menu.setAttribute("role", "listbox");
-menu.hidden = true;
-locationEl.appendChild(menu);
+// این عناصر در HTML هستن؛ دیگه با JS ساخته نمی‌شن
+const pickerEl = document.getElementById("cityPicker");
+const cityButton = document.getElementById("cityButton");
+const panel = document.getElementById("cityPanel");
+const input = document.getElementById("cityInput");
+const menu = document.getElementById("cityList");
 
 const backdrop = document.createElement("div");
 backdrop.className = "backdrop";
@@ -101,7 +157,7 @@ let currentItems = [];
 let activeIndex = -1;
 
 let searchTimer;
-let searchId = 0; 
+let searchId = 0;
 
 async function searchCities(query) {
   const params = new URLSearchParams({
@@ -116,7 +172,7 @@ async function searchCities(query) {
   if (!response.ok) throw new Error(`HTTP_${response.status}`);
 
   const data = await response.json();
-  
+
   return (data.results || []).map((r) => ({
     name: r.name,
     admin1: r.admin1 || "",
@@ -145,7 +201,6 @@ function renderMenu(items, message) {
     li.dataset.index = i;
     li.insertAdjacentHTML("beforeend", PIN_SVG);
 
-    
     const text = document.createElement("span");
     const bold = document.createElement("b");
     bold.textContent = city.name;
@@ -158,10 +213,10 @@ function renderMenu(items, message) {
 }
 
 function setMenuOpen(open) {
-  menu.hidden = !open;
+  panel.hidden = !open;
   backdrop.hidden = !open;
   weatherEl.classList.toggle("menu-open", open);
-  locationEl.classList.toggle("is-searching", open);
+  cityButton.setAttribute("aria-expanded", String(open));
 
   if (open) {
     input.value = "";
@@ -177,9 +232,9 @@ function selectCity(city) {
   if (!city) return;
   selectedCity = city;
   setMenuOpen(false);
+  cityButton.focus();
   loadWeather();
 }
-
 
 input.addEventListener("input", () => {
   clearTimeout(searchTimer);
@@ -195,7 +250,7 @@ input.addEventListener("input", () => {
     const id = ++searchId;
     try {
       const results = await searchCities(query);
-      if (id !== searchId) return; 
+      if (id !== searchId) return;
       if (results.length) renderMenu(results);
       else renderMenu([], "شهری پیدا نشد");
     } catch (err) {
@@ -206,7 +261,6 @@ input.addEventListener("input", () => {
   }, 300);
 });
 
-
 input.addEventListener("keydown", (e) => {
   const items = menu.querySelectorAll(".city-menu__item");
 
@@ -215,44 +269,39 @@ input.addEventListener("keydown", (e) => {
     if (!items.length) return;
     const step = e.key === "ArrowDown" ? 1 : -1;
     activeIndex = (activeIndex + step + items.length) % items.length;
-    items.forEach((li, i) => li.classList.toggle("is-active", i === activeIndex));
+    items.forEach((li, i) => {
+      li.classList.toggle("is-active", i === activeIndex);
+      li.setAttribute("aria-selected", String(i === activeIndex));
+    });
   } else if (e.key === "Enter") {
     e.preventDefault();
     selectCity(currentItems[activeIndex >= 0 ? activeIndex : 0]);
   } else if (e.key === "Escape") {
     setMenuOpen(false);
-    locationEl.focus();
+    cityButton.focus();
   }
 });
 
-locationEl.addEventListener("click", (e) => {
+// دکمه فقط باز و بسته می‌کنه
+cityButton.addEventListener("click", () => setMenuOpen(panel.hidden));
+
+// انتخاب شهر با کلیک روی آیتم‌های لیست
+menu.addEventListener("click", (e) => {
   const item = e.target.closest(".city-menu__item");
-  if (item) {
-    selectCity(currentItems[Number(item.dataset.index)]);
-    return;
-  }
-  
-  if (e.target === input || e.target.closest(".city-menu")) return;
-  setMenuOpen(menu.hidden);
+  if (item) selectCity(currentItems[Number(item.dataset.index)]);
 });
 
-
-locationEl.addEventListener("keydown", (e) => {
-  if (e.target === locationEl && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    setMenuOpen(true);
-  }
-});
-
-
+// کلیک بیرون از wrapper (از جمله روی backdrop) منو رو می‌بنده
 document.addEventListener("click", (e) => {
-  if (!locationEl.contains(e.target)) setMenuOpen(false);
+  if (!pickerEl.contains(e.target)) setMenuOpen(false);
 });
 
+/* ---------- تبدیل داده‌ها و رندر ---------- */
 
 function toViewModel(city, data) {
   const { current, daily } = data;
-  const now = describeWeather(current.weather_code);
+  const isDay = current.is_day === 1;
+  const now = describeWeather(current.weather_code, isDay);
 
   const today = {
     city: cityLabel(city),
@@ -263,10 +312,9 @@ function toViewModel(city, data) {
     }).format(new Date(daily.time[0] + "T00:00")),
     temp: faNum(current.temperature_2m),
     description: now.text,
-    max: faNum(daily.temperature_2m_max[0]), 
+    max: faNum(daily.temperature_2m_max[0]),
     min: faNum(daily.temperature_2m_min[0]),
     icon: now.icon,
-
   };
 
   const forecast = daily.time.slice(1).map((dateStr, i) => {
@@ -275,7 +323,8 @@ function toViewModel(city, data) {
       day: new Date(dateStr + "T00:00").toLocaleDateString("fa-IR", {
         weekday: "long",
       }),
-      icon: describeWeather(daily.weather_code[idx]).icon,
+      // پیش‌بینی روزهای بعد همیشه نسخه‌ی روز آیکون رو نشون می‌ده
+      icon: describeWeather(daily.weather_code[idx], isDay).icon,
       max: faNum(daily.temperature_2m_max[idx]),
       min: faNum(daily.temperature_2m_min[idx]),
     };
@@ -284,19 +333,32 @@ function toViewModel(city, data) {
   return { today, forecast };
 }
 
-
-function applyTheme(currentTime) {
-  const hour = new Date(currentTime).getHours();
-  const isDay = hour >= 6 && hour < 18;
+function applyTheme(isDay) {
   weatherEl.classList.toggle("day", isDay);
   weatherEl.classList.toggle("night", !isDay);
 }
 
-
 function renderCurrent(weatherData) {
   document.getElementById("city").textContent = weatherData.city;
   document.getElementById("date").textContent = weatherData.date;
-  document.getElementById("currentIcon").textContent = weatherData.icon;
+  // document.getElementById("currentIcon").textContent = weatherData.icon;
+
+    const iconEl = document.getElementById("currentIcon");
+
+  iconEl.replaceChildren();
+
+  // if (weatherData.icon.endsWith(".svg")) {
+    const img = document.createElement("img");
+    img.src = weatherData.icon;
+    img.alt = weatherData.description;
+
+    iconEl.appendChild(img);
+  // } else {
+  //   iconEl.textContent = weatherData.icon;
+  // }
+
+
+
   document.getElementById("currentTemp").textContent = weatherData.temp + "°";
   document.getElementById("currentDesc").textContent = weatherData.description;
   document.getElementById("currentMax").textContent = weatherData.max + "° حداکثر";
@@ -311,7 +373,13 @@ function renderForecast(items) {
       (day) => `
       <li class="forecast__item">
         <span class="forecast__day">${day.day}</span>
-        <span class="forecast__icon">${day.icon}</span>
+
+        <span class="forecast__icon">${
+            day.icon.endsWith(".svg")
+              ? `<img src="${day.icon}" alt="وضعیت هوا">`
+              : day.icon
+          }</span>
+
         <span class="forecast__temps">
           <span>${day.max}° حداکثر</span>
           <span>${day.min}° حداقل</span>
@@ -321,11 +389,13 @@ function renderForecast(items) {
     .join("");
 }
 
+/* ---------- دریافت داده ---------- */
+
 function buildUrl(city) {
   const params = new URLSearchParams({
     latitude: city.lat,
     longitude: city.lon,
-    current: "temperature_2m,weather_code",
+    current: "temperature_2m,weather_code,is_day",
     daily: "weather_code,temperature_2m_max,temperature_2m_min",
     forecast_days: 7,
     timezone: "auto",
@@ -341,7 +411,6 @@ async function loadWeather() {
   try {
     const response = await fetch(buildUrl(city));
 
-
     if (!response.ok) {
       throw new Error(`HTTP_${response.status}`);
     }
@@ -349,14 +418,13 @@ async function loadWeather() {
     const data = await response.json();
     const { today, forecast } = toViewModel(city, data);
 
-    applyTheme(data.current.time);
+    applyTheme(data.current.is_day === 1);
     renderCurrent(today);
     renderForecast(forecast);
     showFrame("result");
   } catch (err) {
     console.warn("Weather request failed:", err);
     if (err instanceof TypeError) {
-      
       errorMessageEl.textContent =
         "اتصال به اینترنت برقرار نیست. شبکه را بررسی کنید و دوباره تلاش کنید.";
     } else if (err.message.startsWith("HTTP_")) {
@@ -367,7 +435,6 @@ async function loadWeather() {
     showFrame("error");
   }
 }
-
 
 errorEl.querySelector(".state__retry").addEventListener("click", loadWeather);
 loadWeather();

@@ -258,27 +258,59 @@ color: #1c2733;
 
 .content[hidden] { display: none; }
 
+.city-picker {
+position: relative;
+width: min(418px, 40vw);
+
+}
 
 .location {
-position: relative;
+display: flex;
+align-items: center;
+gap: 10px;
+width: 100%;
+height: 50px;
+padding: 0 20px;
+border: 1px solid rgba(255, 255, 255, 0.9);
+border-radius: 999px;
+background: transparent;
+color: #fff;
+font: inherit;
+font-size: 15px;
 cursor: pointer;
 transition: background 0.15s;
 
 }
 
 .location:hover { background: rgba(255, 255, 255, 0.12); }
+
 .location:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
+.city-panel {
+position: absolute;
+top: calc(100% + 8px);
+right: 0;
+left: 0;
+z-index: 10;
+overflow: hidden;
+background: #fff;
+border-radius: 8px;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+}
+
+.city-panel[hidden] { display: none; }
+
 .city-input {
-display: none;
-flex: 1;
-min-width: 0;
-height: 100%;
-background: transparent;
+width: 100%;
+height: 44px;
+padding: 0 14px;
 border: 0;
+border-bottom: 1px solid #eef1f4;
 outline: 0;
-color: #fff;
+color: #1c2733;
 font: inherit;
+font-size: 13px;
 text-align: right;
 
 }
