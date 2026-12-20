@@ -17,18 +17,86 @@ const normalize = (s) => s.replace(/ي/g, "ی").replace(/ك/g, "ک");
 
 /* ---------- آیکون‌های آب‌وهوا (ایموجی، مثل هفته‌ی قبل) ---------- */
 
-function describeWeather(code) {
-  if (code === 0) return { icon: "☀️", text: "آسمان صاف" };
-  if (code === 1) return { icon: "🌤️", text: "عمدتاً صاف" };
-  if (code === 2) return { icon: "⛅", text: "نیمه ابری" };
-  if (code === 3) return { icon: "☁️", text: "ابری" };
-  if (code === 45 || code === 48) return { icon: "🌫️", text: "مه‌آلود" };
-  if (code >= 51 && code <= 57) return { icon: "🌦️", text: "نم‌نم باران" };
-  if (code >= 61 && code <= 67) return { icon: "🌧️", text: "باران" };
-  if (code >= 71 && code <= 77) return { icon: "❄️", text: "برف" };
-  if (code >= 80 && code <= 82) return { icon: "🌧️", text: "رگبار" };
-  if (code === 85 || code === 86) return { icon: "🌨️", text: "رگبار برف" };
-  if (code >= 95) return { icon: "⛈️", text: "رعدوبرق" };
+function describeWeather(code, isDay) {
+  if (code === 0)
+    { 
+      if (isDay){
+        return { icon: "./images/Sun.svg", text: "آسمان صاف" };
+      }
+      else
+      return { icon: "./images/Moon.svg", text: "آسمان صاف" };
+      
+    }
+
+  if (code === 1) {
+
+
+    if (isDay){
+      return { icon: "./images/Sun slow wind.svg", text: "عمدتاً صاف" };
+    }
+    else
+    {
+    return { icon: "./images/Moon slow wind.svg", text: "عمدتاً صاف" };
+    }
+  }
+  
+  if (code === 2) {
+    if (isDay){
+      return { icon: "./images/Sun cloud.svg", text: "نیمه ابری" };
+    }
+    else
+    {
+    return { icon: "./images/Moon cloud.svg", text: "نیمه ابری" };
+
+    }
+  }
+
+  if (code === 3) return { icon: "./images/Cloud.svg", text: "ابری" };
+  
+  if (code === 45 || code === 48) return { icon: "./images/Cloud slow wind.svg", text: "مه‌آلود" };
+
+  if (code >= 51 && code <= 57){
+    if (isDay){
+      return { icon: "./images/Sun cloud little rain.svg", text: "نم‌نم باران" };
+    }
+    else{
+    return { icon: "./images/Moon cloud little rain.svg", text: "نم‌نم باران" };
+    }
+  }   
+    
+  if (code >= 61 && code <= 67) return { icon: "./images/Cloud mid rain.svg", text: "باران" };
+  if (code >= 71 && code <= 77) return { icon: "./images/Big snow.svg", text: "برف" };
+  
+  if (code >= 80 && code <= 82)
+  {if (isDay)
+    {
+    return { icon: "./images/Cloud angled rain.svg", text: "رگبار" };
+    }
+  else
+  {
+    return { icon: "./images/Moon cloud angled rain.svg", text: "رگبار" };
+  }
+  }
+  if (code === 85 || code === 86){
+    if(isDay){
+      return { icon: "./images/Cloud snow.svg", text: "رگبار برف" };
+    }
+    else{
+    return { icon: "./images/Moon cloud snow.svg", text: "رگبار برف" };
+    }
+    
+  }
+  
+  if (code >= 95) {
+    if (isDay){
+      return { icon: "./images/Cloud angled rain zap.svg", text: "رعدوبرق" };
+          }
+    else
+    {
+    return { icon: "./images/Moon cloud angled rain.svg", text: "رعدوبرق" };
+    }
+  }
+
   return { icon: "❓", text: "نامشخص" };
 }
 
@@ -232,8 +300,8 @@ document.addEventListener("click", (e) => {
 
 function toViewModel(city, data) {
   const { current, daily } = data;
-  const now = describeWeather(current.weather_code);
   const isDay = current.is_day === 1;
+  const now = describeWeather(current.weather_code, isDay);
 
   const today = {
     city: cityLabel(city),
@@ -256,7 +324,7 @@ function toViewModel(city, data) {
         weekday: "long",
       }),
       // پیش‌بینی روزهای بعد همیشه نسخه‌ی روز آیکون رو نشون می‌ده
-      icon: describeWeather(daily.weather_code[idx]).icon,
+      icon: describeWeather(daily.weather_code[idx], isDay).icon,
       max: faNum(daily.temperature_2m_max[idx]),
       min: faNum(daily.temperature_2m_min[idx]),
     };
@@ -273,7 +341,24 @@ function applyTheme(isDay) {
 function renderCurrent(weatherData) {
   document.getElementById("city").textContent = weatherData.city;
   document.getElementById("date").textContent = weatherData.date;
-  document.getElementById("currentIcon").textContent = weatherData.icon;
+  // document.getElementById("currentIcon").textContent = weatherData.icon;
+
+    const iconEl = document.getElementById("currentIcon");
+
+  iconEl.replaceChildren();
+
+  // if (weatherData.icon.endsWith(".svg")) {
+    const img = document.createElement("img");
+    img.src = weatherData.icon;
+    img.alt = weatherData.description;
+
+    iconEl.appendChild(img);
+  // } else {
+  //   iconEl.textContent = weatherData.icon;
+  // }
+
+
+
   document.getElementById("currentTemp").textContent = weatherData.temp + "°";
   document.getElementById("currentDesc").textContent = weatherData.description;
   document.getElementById("currentMax").textContent = weatherData.max + "° حداکثر";
@@ -288,7 +373,13 @@ function renderForecast(items) {
       (day) => `
       <li class="forecast__item">
         <span class="forecast__day">${day.day}</span>
-        <span class="forecast__icon">${day.icon}</span>
+
+        <span class="forecast__icon">${
+            day.icon.endsWith(".svg")
+              ? `<img src="${day.icon}" alt="وضعیت هوا">`
+              : day.icon
+          }</span>
+
         <span class="forecast__temps">
           <span>${day.max}° حداکثر</span>
           <span>${day.min}° حداقل</span>
