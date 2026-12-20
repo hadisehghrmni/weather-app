@@ -19,6 +19,8 @@
             id="cityButton"
             type="button"
             aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-controls="cityList"
           >
             <svg
               class="location__icon"
@@ -28,6 +30,7 @@
               stroke-width="1.6"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <path
                 d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"
@@ -36,7 +39,18 @@
             </svg>
             <span class="location__text" id="city"></span>
           </button>
-          <ul class="city-list" id="cityList" hidden></ul>
+
+          <div class="city-panel" id="cityPanel" hidden>
+            <input
+              class="city-input"
+              id="cityInput"
+              type="text"
+              placeholder="نام شهر را بنویسید"
+              aria-label="جستجوی شهر"
+              autocomplete="off"
+            />
+            <ul class="city-list" id="cityList" role="listbox"></ul>
+          </div>
         </div>
 
         <div class="date" id="date"></div>
