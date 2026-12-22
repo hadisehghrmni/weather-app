@@ -13,7 +13,7 @@
   <body>
     <main class="weather day" id="weather">
       <header class="header">
-        <div class="city-picker">
+        <div class="city-picker" id="cityPicker">
           <button
             class="location"
             id="cityButton"
@@ -41,18 +41,59 @@
           </button>
 
           <div class="city-panel" id="cityPanel" hidden>
-            <input
-              class="city-input"
-              id="cityInput"
-              type="text"
-              placeholder="نام شهر را بنویسید"
-              aria-label="جستجوی شهر"
-              autocomplete="off"
-            />
-            <ul class="city-list" id="cityList" role="listbox"></ul>
+            <div class="city-search">
+              <button
+                type="button"
+                class="city-back"
+                id="cityBack"
+                aria-label="بازگشت"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+
+              <input
+                class="city-input"
+                id="cityInput"
+                type="text"
+                placeholder="جستجوی شهر"
+                aria-label="جستجوی شهر"
+                autocomplete="off"
+              />
+
+              <button
+                type="button"
+                class="city-clear"
+                id="cityClear"
+                aria-label="پاک کردن"
+                hidden
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9 9l6 6M15 9l-6 6" />
+                </svg>
+              </button>
+            </div>
+
+            <ul class="city-menu" id="cityList" role="listbox"></ul>
           </div>
         </div>
-
         <div class="date" id="date"></div>
       </header>
 
