@@ -9,92 +9,110 @@ const POPULAR_CITIES = [
   { name: "اهواز", admin1: "خوزستان", lat: 31.3183, lon: 48.6706 },
 ];
 
-let selectedCity = POPULAR_CITIES[0];
+/* ---------- ذخیره شهر در localStorage ---------- */
+
+const STORAGE_KEY = "weather-city";
+
+function loadSavedCity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (
+      saved &&
+      saved.name &&
+      typeof saved.lat === "number" &&
+      typeof saved.lon === "number"
+    ) {
+      return saved;
+    }
+  } catch {
+    // داده خراب یا localStorage در دسترس نیست
+  }
+  return POPULAR_CITIES[0];
+}
+
+function saveCity(city) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(city));
+  } catch {
+    // فقط ذخیره نمی‌شود
+  }
+}
+
+let selectedCity = loadSavedCity();
 
 const cityLabel = (c) => (c.admin1 ? `${c.name}، ${c.admin1}` : c.name);
 
 const normalize = (s) => s.replace(/ي/g, "ی").replace(/ك/g, "ک");
 
-/* ---------- آیکون‌های آب‌وهوا (ایموجی، مثل هفته‌ی قبل) ---------- */
+/* ---------- تم بر اساس ساعت ---------- */
+
+function getTheme(hour) {
+  return hour >= 6 && hour < 18 ? "day" : "night";
+}
+
+// ساعت محلی شهر از خود API؛ برای تست می‌شود ?hour=5 به آدرس اضافه کرد
+function getCityHour(current) {
+  const test = new URLSearchParams(location.search).get("hour");
+  if (test !== null && test.trim() !== "" && !Number.isNaN(Number(test))) {
+    return Number(test);
+  }
+  return Number(current.time.slice(11, 13));
+}
+
+/* ---------- آیکون‌های آب‌وهوا ---------- */
 
 function describeWeather(code, isDay) {
-  if (code === 0)
-    { 
-      if (isDay){
-        return { icon: "./images/Sun.svg", text: "آسمان صاف" };
-      }
-      else
-      return { icon: "./images/Moon.svg", text: "آسمان صاف" };
-      
-    }
+  if (code === 0) {
+    return isDay
+      ? { icon: "./images/Sun.svg", text: "آسمان صاف" }
+      : { icon: "./images/Moon.svg", text: "آسمان صاف" };
+  }
 
   if (code === 1) {
-
-
-    if (isDay){
-      return { icon: "./images/Sun slow wind.svg", text: "عمدتاً صاف" };
-    }
-    else
-    {
-    return { icon: "./images/Moon slow wind.svg", text: "عمدتاً صاف" };
-    }
+    return isDay
+      ? { icon: "./images/Sun slow wind.svg", text: "عمدتاً صاف" }
+      : { icon: "./images/Moon slow wind.svg", text: "عمدتاً صاف" };
   }
-  
-  if (code === 2) {
-    if (isDay){
-      return { icon: "./images/Sun cloud.svg", text: "نیمه ابری" };
-    }
-    else
-    {
-    return { icon: "./images/Moon cloud.svg", text: "نیمه ابری" };
 
-    }
+  if (code === 2) {
+    return isDay
+      ? { icon: "./images/Sun cloud.svg", text: "نیمه ابری" }
+      : { icon: "./images/Moon cloud.svg", text: "نیمه ابری" };
   }
 
   if (code === 3) return { icon: "./images/Cloud.svg", text: "ابری" };
-  
-  if (code === 45 || code === 48) return { icon: "./images/Cloud slow wind.svg", text: "مه‌آلود" };
 
-  if (code >= 51 && code <= 57){
-    if (isDay){
-      return { icon: "./images/Sun cloud little rain.svg", text: "نم‌نم باران" };
-    }
-    else{
-    return { icon: "./images/Moon cloud little rain.svg", text: "نم‌نم باران" };
-    }
-  }   
-    
-  if (code >= 61 && code <= 67) return { icon: "./images/Cloud mid rain.svg", text: "باران" };
-  if (code >= 71 && code <= 77) return { icon: "./images/Big snow.svg", text: "برف" };
-  
-  if (code >= 80 && code <= 82)
-  {if (isDay)
-    {
-    return { icon: "./images/Cloud angled rain.svg", text: "رگبار" };
-    }
-  else
-  {
-    return { icon: "./images/Moon cloud angled rain.svg", text: "رگبار" };
+  if (code === 45 || code === 48)
+    return { icon: "./images/Cloud slow wind.svg", text: "مه‌آلود" };
+
+  if (code >= 51 && code <= 57) {
+    return isDay
+      ? { icon: "./images/Sun cloud little rain.svg", text: "نم‌نم باران" }
+      : { icon: "./images/Moon cloud little rain.svg", text: "نم‌نم باران" };
   }
+
+  if (code >= 61 && code <= 67)
+    return { icon: "./images/Cloud mid rain.svg", text: "باران" };
+
+  if (code >= 71 && code <= 77)
+    return { icon: "./images/Big snow.svg", text: "برف" };
+
+  if (code >= 80 && code <= 82) {
+    return isDay
+      ? { icon: "./images/Cloud angled rain.svg", text: "رگبار" }
+      : { icon: "./images/Moon cloud angled rain.svg", text: "رگبار" };
   }
-  if (code === 85 || code === 86){
-    if(isDay){
-      return { icon: "./images/Cloud snow.svg", text: "رگبار برف" };
-    }
-    else{
-    return { icon: "./images/Moon cloud snow.svg", text: "رگبار برف" };
-    }
-    
+
+  if (code === 85 || code === 86) {
+    return isDay
+      ? { icon: "./images/Cloud snow.svg", text: "رگبار برف" }
+      : { icon: "./images/Moon cloud snow.svg", text: "رگبار برف" };
   }
-  
+
   if (code >= 95) {
-    if (isDay){
-      return { icon: "./images/Cloud angled rain zap.svg", text: "رعدوبرق" };
-          }
-    else
-    {
-    return { icon: "./images/Moon cloud angled rain.svg", text: "رعدوبرق" };
-    }
+    return isDay
+      ? { icon: "./images/Cloud angled rain zap.svg", text: "رعدوبرق" }
+      : { icon: "./images/Moon cloud angled rain.svg", text: "رعدوبرق" };
   }
 
   return { icon: "❓", text: "نامشخص" };
@@ -141,12 +159,13 @@ const PIN_SVG = `
     <circle cx="12" cy="9.5" r="2.5" />
   </svg>`;
 
-// این عناصر در HTML هستن؛ دیگه با JS ساخته نمی‌شن
 const pickerEl = document.getElementById("cityPicker");
 const cityButton = document.getElementById("cityButton");
 const panel = document.getElementById("cityPanel");
 const input = document.getElementById("cityInput");
 const menu = document.getElementById("cityList");
+const backButton = document.getElementById("cityBack");
+const clearButton = document.getElementById("cityClear");
 
 const backdrop = document.createElement("div");
 backdrop.className = "backdrop";
@@ -220,6 +239,7 @@ function setMenuOpen(open) {
 
   if (open) {
     input.value = "";
+    clearButton.hidden = true;
     renderMenu(POPULAR_CITIES);
     input.focus();
   } else {
@@ -231,12 +251,14 @@ function setMenuOpen(open) {
 function selectCity(city) {
   if (!city) return;
   selectedCity = city;
+  saveCity(city);
   setMenuOpen(false);
   cityButton.focus();
   loadWeather();
 }
 
 input.addEventListener("input", () => {
+  clearButton.hidden = input.value === "";
   clearTimeout(searchTimer);
   searchId++;
   const query = normalize(input.value.trim());
@@ -282,16 +304,25 @@ input.addEventListener("keydown", (e) => {
   }
 });
 
-// دکمه فقط باز و بسته می‌کنه
 cityButton.addEventListener("click", () => setMenuOpen(panel.hidden));
 
-// انتخاب شهر با کلیک روی آیتم‌های لیست
+backButton.addEventListener("click", () => {
+  setMenuOpen(false);
+  cityButton.focus();
+});
+
+clearButton.addEventListener("click", () => {
+  input.value = "";
+  clearButton.hidden = true;
+  renderMenu(POPULAR_CITIES);
+  input.focus();
+});
+
 menu.addEventListener("click", (e) => {
   const item = e.target.closest(".city-menu__item");
   if (item) selectCity(currentItems[Number(item.dataset.index)]);
 });
 
-// کلیک بیرون از wrapper (از جمله روی backdrop) منو رو می‌بنده
 document.addEventListener("click", (e) => {
   if (!pickerEl.contains(e.target)) setMenuOpen(false);
 });
@@ -300,12 +331,12 @@ document.addEventListener("click", (e) => {
 
 function toViewModel(city, data) {
   const { current, daily } = data;
-  const isDay = current.is_day === 1;
+  const isDay = getTheme(getCityHour(current)) === "day";
   const now = describeWeather(current.weather_code, isDay);
 
   const today = {
     city: cityLabel(city),
-    date: new Intl.DateTimeFormat("fa-IR", {
+    date: new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -320,17 +351,17 @@ function toViewModel(city, data) {
   const forecast = daily.time.slice(1).map((dateStr, i) => {
     const idx = i + 1;
     return {
-      day: new Date(dateStr + "T00:00").toLocaleDateString("fa-IR", {
+      day: new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
         weekday: "long",
-      }),
-      // پیش‌بینی روزهای بعد همیشه نسخه‌ی روز آیکون رو نشون می‌ده
-      icon: describeWeather(daily.weather_code[idx], isDay).icon,
+      }).format(new Date(dateStr + "T00:00")),
+      // پیش‌بینی روزهای بعد همیشه نسخه‌ی روز آیکون را نشان می‌دهد
+      icon: describeWeather(daily.weather_code[idx], true).icon,
       max: faNum(daily.temperature_2m_max[idx]),
       min: faNum(daily.temperature_2m_min[idx]),
     };
   });
 
-  return { today, forecast };
+  return { today, forecast, isDay };
 }
 
 function applyTheme(isDay) {
@@ -341,45 +372,33 @@ function applyTheme(isDay) {
 function renderCurrent(weatherData) {
   document.getElementById("city").textContent = weatherData.city;
   document.getElementById("date").textContent = weatherData.date;
-  // document.getElementById("currentIcon").textContent = weatherData.icon;
 
-    const iconEl = document.getElementById("currentIcon");
-
+  const iconEl = document.getElementById("currentIcon");
   iconEl.replaceChildren();
 
-  // if (weatherData.icon.endsWith(".svg")) {
-    const img = document.createElement("img");
-    img.src = weatherData.icon;
-    img.alt = weatherData.description;
-
-    iconEl.appendChild(img);
-  // } else {
-  //   iconEl.textContent = weatherData.icon;
-  // }
-
-
+  const img = document.createElement("img");
+  img.src = weatherData.icon;
+  img.alt = weatherData.description;
+  iconEl.appendChild(img);
 
   document.getElementById("currentTemp").textContent = weatherData.temp + "°";
   document.getElementById("currentDesc").textContent = weatherData.description;
-  document.getElementById("currentMax").textContent = weatherData.max + "° حداکثر";
-  document.getElementById("currentMin").textContent = weatherData.min + "° حداقل";
+  document.getElementById("currentMax").textContent =
+    weatherData.max + "° حداکثر";
+  document.getElementById("currentMin").textContent =
+    weatherData.min + "° حداقل";
 }
 
 function renderForecast(items) {
-  document.getElementById("forecastTitle").textContent = "پیش‌بینی روزهای آینده";
+  document.getElementById("forecastTitle").textContent =
+    "پیش‌بینی روزهای آینده";
 
   document.getElementById("forecastList").innerHTML = items
     .map(
       (day) => `
       <li class="forecast__item">
         <span class="forecast__day">${day.day}</span>
-
-        <span class="forecast__icon">${
-            day.icon.endsWith(".svg")
-              ? `<img src="${day.icon}" alt="وضعیت هوا">`
-              : day.icon
-          }</span>
-
+        <span class="forecast__icon"><img src="${day.icon}" alt="وضعیت هوا"></span>
         <span class="forecast__temps">
           <span>${day.max}° حداکثر</span>
           <span>${day.min}° حداقل</span>
@@ -403,8 +422,11 @@ function buildUrl(city) {
   return `https://api.open-meteo.com/v1/forecast?${params}`;
 }
 
+let weatherRequestId = 0;
+
 async function loadWeather() {
   const city = selectedCity;
+const id = ++weatherRequestId;
 
   showFrame("loading");
 
@@ -416,13 +438,16 @@ async function loadWeather() {
     }
 
     const data = await response.json();
-    const { today, forecast } = toViewModel(city, data);
+     if (id !== weatherRequestId) return;
+    const { today, forecast, isDay } = toViewModel(city, data);
 
-    applyTheme(data.current.is_day === 1);
+    applyTheme(isDay);
     renderCurrent(today);
     renderForecast(forecast);
     showFrame("result");
   } catch (err) {
+if (id !== weatherRequestId) return;
+
     console.warn("Weather request failed:", err);
     if (err instanceof TypeError) {
       errorMessageEl.textContent =
